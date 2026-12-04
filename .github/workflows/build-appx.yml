@@ -1,0 +1,31 @@
+name: Build Xbox Series S Release APX
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Restore NuGet packages
+        run: msbuild XboxAppxInstaller/XboxAppxInstaller.csproj -t:restore -p:RestorePackagesConfig=false
+
+      - name: Build Release x64 Appx
+        run: msbuild XboxAppxInstaller/XboxAppxInstaller.csproj /t:Build /p:Configuration=Release /p:Platform=x64 /p:AppxBundle=Never /p:UapAppxPackageBuildMode=SideloadOnly /p:GenerateAppxPackageOnBuild=true
+
+      - name: Upload Appx Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: XboxAppxInstaller-x64-Release
+          path: |
+            XboxAppxInstaller/bin/x64/Release/**/*.appx
+            XboxAppxInstaller/bin/x64/Release/**/*.cer
